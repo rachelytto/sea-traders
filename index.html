@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sea Traders: Grand Line Adventure</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@600;700;800;900&display=swap');
+:root{--ink:#18344b;--sea:#39c9dc;--deep:#087eaa;--sand:#ffe29a;--gold:#ffc94d;--paper:#fff8dc;--red:#ed6557;--green:#54bd83}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(#7de5ed 0 22%,#2bbbd1 22% 100%);font-family:Nunito,system-ui;color:var(--ink);min-height:100vh}
+button,input,select{font:inherit}button{cursor:pointer;border:3px solid var(--ink);border-radius:12px;padding:10px 14px;background:var(--gold);font-weight:900;color:var(--ink);box-shadow:0 4px 0 var(--ink);transition:.08s}button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}button:disabled{opacity:.45;cursor:not-allowed}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 3vw;background:#fff8dc;border-bottom:4px solid var(--ink);flex-wrap:wrap}
+.logo{font-family:'Press Start 2P';font-size:clamp(11px,2vw,17px);line-height:1.7;color:#df5648;text-shadow:2px 2px #ffd56d}
+.stats{display:flex;gap:8px;flex-wrap:wrap}.pill{background:#fff;border:2px solid var(--ink);border-radius:20px;padding:7px 11px;font-weight:900}
+.wrap{max-width:1200px;margin:auto;padding:18px;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(270px,1fr);gap:16px}
+.panel{background:var(--paper);border:4px solid var(--ink);border-radius:18px;box-shadow:0 7px 0 #17435a;padding:15px}
+h2{font-family:'Press Start 2P';font-size:13px;line-height:1.8;margin:0 0 12px;color:#df594a}
+.ocean{height:440px;position:relative;overflow:hidden;border:4px solid var(--ink);border-radius:14px;background:linear-gradient(180deg,#72e5e8,#21b4d1 75%,#1599c4)}
+.ocean:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(165deg,transparent 0 28px,#ffffff25 29px 32px,transparent 33px 60px);animation:wave 9s linear infinite}
+@keyframes wave{to{background-position:250px 0}}
+.sun{position:absolute;right:8%;top:8%;font-size:42px;filter:drop-shadow(0 3px #fff)}
+.island{position:absolute;right:12%;bottom:14%;width:170px;height:90px;border-radius:50%;background:#f4d17b;border:5px solid #8b603e;box-shadow:inset 0 -15px #dfad5c}
+.island:before{content:"🌴 🌺";position:absolute;top:-44px;left:40px;font-size:36px;white-space:nowrap}
+.island:after{content:"COCONUT COVE";position:absolute;bottom:22px;left:28px;font-size:10px;font-weight:1000}
+.boat{position:absolute;left:30%;top:52%;font-size:64px;filter:drop-shadow(0 5px 1px #17435a);transition:left .35s,top .35s;z-index:2}
+.parrot{position:absolute;left:calc(30% + 35px);top:calc(52% - 35px);font-size:24px;z-index:3;transition:left .35s,top .35s}
+.ship{position:absolute;left:67%;top:28%;font-size:54px;animation:sail 5s ease-in-out infinite alternate;z-index:2}
+@keyframes sail{to{transform:translate(-28px,12px)}}
+.maplabel{position:absolute;left:12px;bottom:12px;background:#fff9d9dd;border:2px solid var(--ink);border-radius:8px;padding:7px;font-size:11px;font-weight:900}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.log{height:130px;overflow:auto;background:#fff;border:2px dashed #8b9aa2;border-radius:10px;padding:10px;font-size:13px;line-height:1.6}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.tabs button{font-size:12px;padding:8px}
+.tabcontent{min-height:180px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed #c9b98e}
+.small{font-size:12px;color:#587184}.big{font-size:22px}
+input,select{border:2px solid var(--ink);border-radius:8px;padding:9px;background:white;width:100%;margin:5px 0 10px}
+label{font-size:12px;font-weight:900}
+.overlay{position:fixed;inset:0;background:#092c45cc;display:grid;place-items:center;padding:18px;z-index:10}
+.modal{width:min(520px,100%);background:var(--paper);border:5px solid var(--ink);border-radius:20px;padding:22px;box-shadow:0 9px 0 #071e30}
+.modal h1{font-family:'Press Start 2P';font-size:17px;line-height:1.8;color:#df594a}
+.hidden{display:none!important}.notice{background:#fff0b9;border:2px solid #d6a33c;border-radius:10px;padding:10px;font-size:12px;margin:10px 0}
+@media(max-width:800px){.wrap{grid-template-columns:1fr}.ocean{height:350px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="logo">SEA TRADERS<br>GRAND LINE ADVENTURE</div><div class="stats"><span class="pill">🪙 <b id="gold">10</b> Gold</span><span class="pill">🍖 <b id="food">5</b> Food</span><span class="pill">⭐ Lv. <b id="level">1</b></span><span class="pill">📦 <b id="wood">0</b> Wood</span></div></header>
+<main class="wrap">
+<section class="panel">
+<h2>YOUR OCEAN ADVENTURE</h2>
+<div class="ocean" id="ocean"><div class="sun">☀️</div><div class="island"></div><div class="ship">⛵</div><div class="boat" id="boat">🛶</div><div class="parrot" id="parrot">🦜</div><div class="maplabel" id="location">📍 East Blue • Open Water</div></div>
+<div class="controls"><button onclick="sail('north')">⬆ Sail North</button><button onclick="sail('south')">⬇ Sail South</button><button onclick="sail('west')">⬅ Sail West</button><button onclick="sail('east')">➡ Sail East</button><button onclick="visitIsland()">🏝 Visit Island</button></div>
+<p class="small">Move around the sea, meet travelling crews, trade, and grow from a tiny raft into a legendary fleet.</p>
+<h2 style="margin-top:16px">CAPTAIN'S LOG</h2><div class="log" id="log">Ahoy, captain! Your journey across the Blue Seas begins. Your parrot is ready for adventure.</div>
+</section>
+<aside class="panel">
+<div class="tabs"><button onclick="showTab('trade')">🤝 Trade</button><button onclick="showTab('shop')">🏪 Port</button><button onclick="showTab('ship')">🚢 Ship</button><button onclick="showTab('crew')">🏴‍☠️ Crew</button><button onclick="showTab('save')">💾 Save</button></div>
+<div id="tabcontent" class="tabcontent"></div>
+<div class="notice">🏴‍☠️ Grand Line flavour: meet bold pirate captains, hunt for legendary treasure, and chase the dream of becoming King/Queen of the Sea! This is an unofficial fan-inspired game.</div>
+</aside>
+</main>
+<div class="overlay" id="welcome"><div class="modal"><h1>SET SAIL, CAPTAIN!</h1><p>Create your pirate captain and begin your grand voyage.</p><label>Captain name</label><input id="captain" maxlength="18" placeholder="e.g. Sunny D. Skipper"><label>Username (for this device)</label><input id="username" maxlength="18" placeholder="Choose a username"><label>Choose your look</label><select id="look"><option value="🧑‍🚀">Adventurer</option><option value="👒">Straw hat captain</option><option value="🧑🏽‍🦱">Curly-haired sailor</option><option value="🧑🏻‍🦰">Red-haired pirate</option><option value="🧑🏿‍🦲">Bald navigator</option></select><p class="small">You start with exactly 10 Gold, one Small Raft, one Map and one Parrot. This starter version saves on this browser/device. Do not use a real password here.</p><button onclick="startGame()">START MY VOYAGE!</button></div></div>
+<script>
+const initial={gold:10,food:0,wood:0,stone:0,iron:0,level:1,x:30,y:52,loc:'East Blue • Open Water',boat:'Small Raft',xp:0,parrot:1,inventory:['1 Map','1 Parrot'],captain:'Captain',username:'',look:'👒',visited:[],quests:0};
+let g={...initial};let tab='trade';let traderStock={food:3,wood:4,stone:5};
+const $=id=>document.getElementById(id);
+function log(t){$('log').innerHTML=`<div>» ${t}</div>`+$('log').innerHTML}
+function save(){localStorage.setItem('seaTradersSave',JSON.stringify(g));log('Progress saved on this device.')}
+function load(){try{let s=JSON.parse(localStorage.getItem('seaTradersSave'));if(s)g={...initial,...s}}catch(e){}}
+function update(){['gold','food','wood','level'].forEach(k=>$(k).textContent=g[k]);$('boat').textContent=g.boat==='Small Raft'?'🛶':g.boat==='Sailboat'?'⛵':g.boat==='Trading Ship'?'🚢':'⛴️';$('parrot').style.left=`calc(${g.x}% + 35px)`;$('parrot').style.top=`calc(${g.y}% - 35px)`;$('boat').style.left=g.x+'%';$('boat').style.top=g.y+'%';$('location').textContent='📍 '+g.loc;render()}
+function startGame(){g.captain=$('captain').value.trim()||'Captain';g.username=$('username').value.trim()||'Captain';g.look=$('look').value;save();$('welcome').classList.add('hidden');log(`Welcome aboard, ${g.captain}! Your parrot squawks: "Let's find the One Piece!"`);update()}
+function sail(d){let dx={west:-9,east:9,north:0,south:0}[d],dy={north:-9,south:9,east:0,west:0}[d];g.x=Math.max(8,Math.min(85,g.x+dx));g.y=Math.max(12,Math.min(78,g.y+dy));g.xp+=2;let events=['A friendly merchant ship sails by!','Your parrot spots something shiny in the waves.','A sea breeze fills your sail.','You find a floating crate with supplies!'];let e=events[Math.floor(Math.random()*events.length)];if(e.includes('crate')){g.wood++;log(e+' +1 Wood.')}else log(e);gainXP(2);update()}
+function gainXP(n){g.xp+=n;if(g.xp>=g.level*12){g.xp-=g.level*12;g.level++;log('LEVEL UP! You are now level '+g.level+'. New horizons await!')}}
+function visitIsland(){if(Math.abs(g.x-30)<23&&Math.abs(g.y-52)<25){g.loc='Coconut Cove';log('You dock at Coconut Cove! The islanders welcome you.');showTab('shop')}else{g.loc='Open Water';log('No island nearby. Sail toward the sandy island on your map.')}update()}
+function trade(){if(g.gold>=4){g.gold-=4;g.food+=3;gainXP(3);log('You traded 4 Gold for 3 Food.')}else log('Not enough Gold for this trade.');update()}
+function sellWood(){if(g.wood>0){g.wood--;g.gold+=5;gainXP(2);log('Sold 1 Wood for 5 Gold.')}else log('You have no Wood to sell.');update()}
+function buyWood(){if(g.gold>=6){g.gold-=6;g.wood++;log('Bought 1 Wood for 6 Gold.')}else log('You need 6 Gold.');update()}
+function buyFood(){if(g.gold>=3){g.gold-=3;g.food+=3;log('Bought 3 Food for 3 Gold.')}else log('You need 3 Gold.');update()}
+function upgrade(){if(g.boat==='Small Raft'&&g.level>=2&&g.wood>=5&&g.gold>=20){g.wood-=5;g.gold-=20;g.boat='Sailboat';log('UPGRADE! Your raft becomes a sturdy Sailboat!');}else if(g.boat==='Sailboat'&&g.level>=4&&g.wood>=10&&g.iron>=3&&g.gold>=60){g.wood-=10;g.iron-=3;g.gold-=60;g.boat='Trading Ship';log('Amazing! You now command a Trading Ship!')}else log('Not ready yet. Need the level and materials shown above.');update()}
+function showTab(t){tab=t;render()}
+function render(){let c=$('tabcontent');if(tab==='trade')c.innerHTML=`<h2>TRAVELLING MERCHANT</h2><p>A cheerful trader has pulled alongside your raft.</p><div class="row"><span>🍖 3 Food</span><b>4 Gold</b><button onclick="trade()">Trade</button></div><div class="row"><span>🪵 Sell 1 Wood</span><b>5 Gold</b><button onclick="sellWood()">Sell</button></div><p class="small">Sail to discover more traders and better deals.</p>`;
+if(tab==='shop')c.innerHTML=`<h2>COCONUT COVE MARKET</h2><p>Welcome to the island market!</p><div class="row"><span>🍖 3 Food</span><b>3 Gold</b><button onclick="buyFood()">Buy</button></div><div class="row"><span>🪵 1 Wood</span><b>6 Gold</b><button onclick="buyWood()">Buy</button></div><p class="small">Wood is used to build better ships.</p>`;
+if(tab==='ship')c.innerHTML=`<h2>SHIPYARD</h2><div class="row"><span>🛶 Small Raft</span><b>Owned</b></div><div class="row"><span>⛵ Sailboat</span><b>Lv. 2 • 5 Wood • 20 Gold</b></div><div class="row"><span>🚢 Trading Ship</span><b>Lv. 4 • 10 Wood • 3 Iron • 60 Gold</b></div><button onclick="upgrade()">⚒ Upgrade my boat</button><p class="small">Ship merging unlocks at level 6 in a future expansion.</p>`;
+if(tab==='crew')c.innerHTML=`<h2>YOUR CREW</h2><div class="row"><span>${g.look} ${g.captain}</span><b>Captain</b></div><div class="row"><span>🦜 Parrot</span><b>Level ${g.parrot}</b></div><p>Your parrot watches the horizon and cheers you on. Find treasure to help it level up!</p><button onclick="parrotFind()">🦜 Ask parrot to search</button>`;
+if(tab==='save')c.innerHTML=`<h2>CAPTAIN'S CABIN</h2><p><b>${g.captain}</b> (@${g.username})</p><p>Current vessel: ${g.boat}</p><button onclick="save()">Save progress</button> <button onclick="resetGame()">New voyage</button><p class="small">Progress is stored in this browser using local storage. For cross-device accounts, a secure online login/database will need to be added before public launch.</p>`}
+function parrotFind(){if(Math.random()<.55){g.gold+=4;g.parrot++;log('Your parrot finds 4 Gold and gains a level!')}else{g.food++;log('Your parrot finds a snack floating in a crate! +1 Food.')}update()}
+function resetGame(){if(confirm('Start a brand-new voyage? This replaces the saved voyage on this device.')){localStorage.removeItem('seaTradersSave');g={...initial};$('welcome').classList.remove('hidden');update()}}
+load();if(g.username){$('welcome').classList.add('hidden')}update();
+</script>
+</body></html>
