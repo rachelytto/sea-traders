@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sea Traders: Grand Voyage</title>
+<style>
+:root{--navy:#12344a;--deep:#09283d;--teal:#24b8b0;--gold:#ffd35a;--cream:#fff4d6;--coral:#ff806b}
+*{box-sizing:border-box}body{margin:0;background:#09283d;color:var(--cream);font-family:Verdana,system-ui,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:2px solid #102f43;border-radius:8px;background:var(--gold);color:#183347;font-weight:900;padding:10px 14px;box-shadow:0 3px 0 #9b702c}button:hover{filter:brightness(1.08);transform:translateY(-1px)}button:active{transform:translateY(2px);box-shadow:none}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 18px;background:#16465a;border-bottom:4px solid #082638;flex-wrap:wrap}
+h1{font-size:clamp(20px,4vw,30px);margin:0;color:#ffe17a;text-shadow:2px 2px #7a4c2c}header small{color:#b9e9df}
+.stats{display:flex;gap:8px;flex-wrap:wrap}.pill{background:#092d43;border:2px solid #2c7180;padding:7px 10px;border-radius:20px;font-weight:bold}
+main{max-width:1250px;margin:auto;padding:14px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px}
+.panel{background:#16465a;border:3px solid #082638;border-radius:12px;padding:12px;box-shadow:0 5px 0 #061d2b}
+h2{font-size:17px;color:#ffe17a;margin:2px 0 10px}
+#mapWrap{position:relative;background:#1b9caa;border:4px solid #082638;border-radius:9px;overflow:hidden}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.mapnote{font-size:12px;color:#c9f1e9;margin:7px 0}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:260px;margin:12px auto 2px}.controls button{padding:10px}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.actions button{flex:1;min-width:90px}
+.tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}.tabs button{padding:7px 9px;font-size:12px}
+.item{display:flex;justify-content:space-between;gap:8px;padding:8px;border-bottom:1px solid #347082;font-size:13px}.item:last-child{border:0}
+.item small{display:block;color:#b9dcd8;margin-top:3px}.muted{color:#b9dcd8;font-size:12px;line-height:1.5}
+.log{height:112px;overflow:auto;background:#092d43;border-radius:8px;padding:9px;font-size:12px;line-height:1.5;margin-top:10px}
+.overlay{position:fixed;inset:0;background:rgba(3,20,32,.88);display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+.modal{width:min(480px,100%);background:#16465a;border:4px solid #ffe17a;border-radius:15px;padding:22px;box-shadow:0 10px 0 #061d2b}
+.modal h1{margin-bottom:8px}.modal label{display:block;margin:12px 0 5px;font-size:12px;font-weight:bold;color:#ffe17a}
+input,select{width:100%;padding:11px;border-radius:7px;border:2px solid #327387;background:#fff4d6;color:#17394a}
+.modal button{width:100%;margin-top:15px}.hide{display:none!important}
+.shopgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.shopgrid button{font-size:12px;padding:9px}
+footer{max-width:1250px;margin:0 auto;padding:0 14px 18px;color:#a9d6d3;font-size:11px}
+@media(max-width:800px){main{grid-template-columns:1fr}header{align-items:flex-start}aside{display:grid;grid-template-columns:1fr 1fr;gap:10px}aside .panel:first-child{grid-column:1/-1}}
+@media(max-width:520px){aside{display:block}.stats{font-size:11px}.panel{padding:9px}}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>☠ SEA TRADERS: GRAND VOYAGE</h1><small>Chart your course. Make your fortune. Find your crew.</small></div>
+ <div class="stats"><span class="pill">🪙 <b id="gold">10</b> Gold</span><span class="pill">⭐ Lv. <b id="level">1</b></span><span class="pill">⛵ <b id="ship">Small Raft</b></span></div>
+</header>
+<main id="game" class="hide">
+ <section class="panel">
+  <h2>THE OPEN SEA</h2>
+  <div id="mapWrap"><canvas id="world" width="900" height="590"></canvas></div>
+  <div class="mapnote">Explore the waters, sail toward islands and visit ports. Use the arrows or WASD keys.</div>
+  <div class="controls">
+   <span></span><button onclick="move(0,-1)">▲</button><span></span>
+   <button onclick="move(-1,0)">◀</button><button onclick="move(0,1)">▼</button><button onclick="move(1,0)">▶</button>
+  </div>
+  <div class="actions"><button onclick="fish()">🎣 Fish</button><button onclick="explore()">🔎 Explore</button><button onclick="dock()">⚓ Dock / Trade</button></div>
+ </section>
+ <aside>
+  <section class="panel"><div class="tabs"><button onclick="showTab('inventory')">Inventory</button><button onclick="showTab('shipyard')">Shipyard</button><button onclick="showTab('map')">Map info</button></div><div id="sideContent"></div></section>
+  <section class="panel" style="margin-top:12px"><h2>VOYAGE LOG</h2><div class="log" id="log">Your adventure begins. The sea is full of opportunity!</div></section>
+ </aside>
+</main>
+<div class="overlay" id="start">
+ <div class="modal">
+  <h1>CREATE YOUR CAPTAIN</h1>
+  <p class="muted">Set out across a bright, adventurous ocean. Create your captain and begin your voyage!</p>
+  <label>Captain name</label><input id="captain" maxlength="18" placeholder="Captain name">
+  <label>Username</label><input id="username" maxlength="18" placeholder="Choose a username">
+  <label>Character style</label><select id="avatar"><option>Adventurous captain</option><option>Skilled navigator</option><option>Fearless swordsman</option><option>Ship's cook</option><option>Treasure hunter</option></select>
+  <p class="muted">Starting kit: 10 Gold, 1 Small Raft, 1 Map and 1 Parrot. Progress saves in this browser on this device. This demo does not use real passwords.</p>
+  <button onclick="begin()">BEGIN VOYAGE</button>
+  <button style="background:#b9e9df;margin-top:9px" onclick="continueGame()">Continue saved voyage</button>
+ </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const initial={gold:10,food:5,wood:0,stone:0,iron:0,rope:0,cloth:0,fish:0,medicine:0,berries:0,treasure:0,level:1,xp:0,x:0,y:0,boat:'Small Raft',captain:'Captain',username:'',avatar:'Adventurous captain',map:1,parrot:1};
+let g={...initial},tab='inventory';
+const islands=[{x:2,y:1,name:'Palmhaven',type:'port'},{x:-3,y:-2,name:'Coral Key',type:'island'},{x:4,y:-3,name:'Shellmarket',type:'port'},{x:-5,y:3,name:'Stormwatch',type:'island'},{x:1,y:5,name:'Brightwater',type:'port'}];
+function save(){try{localStorage.setItem('seaTradersSaveV3',JSON.stringify(g))}catch(e){}}
+function restore(){try{let s=JSON.parse(localStorage.getItem('seaTradersSaveV3'));if(s)g={...initial,...s}}catch(e){}}
+function begin(){g.captain=$('captain').value.trim()||'Captain';g.username=$('username').value.trim()||g.captain;g.avatar=$('avatar').value;save();startGame();say('Welcome aboard, '+g.captain+'! Your parrot is ready.');}
+function continueGame(){restore();startGame();say('Welcome back, '+g.captain+'! Your voyage has been restored.')}
+function startGame(){$('start').classList.add('hide');$('game').classList.remove('hide');update();draw()}
+function say(s){let l=$('log');l.innerHTML=s+'<br>'+l.innerHTML}
+function update(){$('gold').textContent=g.gold;$('level').textContent=g.level;$('ship').textContent=g.boat;render();draw()}
+function render(){let c=$('sideContent');if(tab==='inventory'){let names={food:'Food',wood:'Timber',stone:'Stone',iron:'Iron ore',rope:'Rope',cloth:'Canvas cloth',fish:'Fresh fish',medicine:'Medicine',berries:'Island berries',treasure:'Treasure',map:'Sea map',parrot:'Parrot'};c.innerHTML='<h2>CAPTAIN’S INVENTORY</h2>'+Object.entries(names).map(([k,n])=>`<div class="item"><span>${n}</span><b>${k==='map'||k==='parrot'?g[k]:g[k]||0}</b></div>`).join('')+'<p class="muted">Keep supplies aboard for long journeys and trade spare goods for gold.</p>'}
+else if(tab==='shipyard'){c.innerHTML='<h2>SHIPYARD</h2><p class="muted">Trade materials for a stronger vessel. Each upgrade improves your sailing range.</p>'+[['Fishing Skiff','25 gold',25,0],['Trading Sloop','60 gold + 8 wood',60,8],['Caravel','120 gold + 15 wood + 5 iron',120,15]].map((a,i)=>`<div class="item"><span>${a[0]}<small>${a[1]}</small></span><button onclick="upgrade(${i})">Buy</button></div>`).join('')}
+else{c.innerHTML='<h2>SEA CHART</h2><p class="muted">Your map marks nearby ports and islands. Current position: '+g.x+', '+g.y+'.</p><p class="item">🗺 Map pieces <b>'+g.map+'</b></p><p class="muted">Ports are marked with golden docks on the ocean map. Sail close and choose Dock / Trade.</p>'}}
+function showTab(t){tab=t;render()}
+function move(dx,dy){g.x=Math.max(-8,Math.min(8,g.x+dx));g.y=Math.max(-6,Math.min(6,g.y+dy));let cost=g.boat==='Small Raft'?1:0;if(g.food>0&&Math.random()<.25){g.food--;say('A day at sea passes. You used 1 food.')}else if(g.food<=0&&Math.random()<.25){say('You are running low on food. Visit a port!')}let island=islands.find(i=>i.x===g.x&&i.y===g.y);if(island)say('Land ahoy! You discovered '+island.name+'.');save();update()}
+function fish(){if(Math.random()<.78){g.fish++;g.xp+=2;say('You caught a fish. +1 fish, +2 XP.')}else say('No bites this time. Try again later.');levelCheck();save();update()}
+function explore(){let r=Math.random();if(r<.3){g.wood+=2;say('You salvaged driftwood. +2 timber.')}else if(r<.55){g.berries+=2;say('You found wild berries. +2 berries.')}else if(r<.72){g.treasure++;g.gold+=5;say('A little treasure! +5 gold and +1 treasure.')}else{g.stone++;say('You found a useful piece of stone. +1 stone.')}g.xp+=3;levelCheck();save();update()}
+function levelCheck(){let need=g.level*15;if(g.xp>=need){g.xp-=need;g.level++;say('LEVEL UP! You are now level '+g.level+'.')}}
+function dock(){let near=islands.find(i=>Math.abs(i.x-g.x)<=1&&Math.abs(i.y-g.y)<=1);if(!near){say('No port nearby. Sail closer to a marked island to trade.');return}let buyFood=confirm('Welcome to '+near.name+'! Buy 5 food for 4 gold?');if(buyFood&&g.gold>=4){g.gold-=4;g.food+=5;say('You bought 5 food at '+near.name+'.')}else if(buyFood)say('Not enough gold.');else{let sell=confirm('Sell 2 timber for 6 gold?');if(sell&&g.wood>=2){g.wood-=2;g.gold+=6;say('Trade complete: +6 gold.')}else if(sell)say('You need 2 timber to make that trade.')}save();update()}
+function upgrade(i){let costs=[[25,0,0],[60,8,0],[120,15,5]][i],names=['Fishing Skiff','Trading Sloop','Caravel'];if(g.gold<costs[0]||g.wood<costs[1]||g.iron<costs[2]){say('Not enough resources for that ship yet.');return}g.gold-=costs[0];g.wood-=costs[1];g.iron-=costs[2];g.boat=names[i];say('Congratulations! Your new ship is '+g.boat+'!');save();update()}
+function draw(){let c=$('world');if(!c)return;let ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.imageSmoothingEnabled=false;ctx.fillStyle='#28b8c1';ctx.fillRect(0,0,w,h);
+for(let y=0;y<h;y+=24)for(let x=0;x<w;x+=24){let v=Math.sin(x*0.08+y*.13);ctx.fillStyle=v>.45?'rgba(190,250,224,.13)':'rgba(0,70,120,.08)';ctx.fillRect(x+((y/24)%2)*8,y,12,3)}
+let scale=42,cx=w/2-g.x*scale,cy=h/2-g.y*scale;
+islands.forEach((it,n)=>{let x=cx+it.x*scale,y=cy+it.y*scale;if(x<-80||x>w+80||y<-80||y>h+80)return;ctx.fillStyle='#b87b42';ctx.fillRect(x-25,y-14,58,40);ctx.fillStyle='#f5d477';ctx.fillRect(x-30,y-18,58,35);ctx.fillStyle=n%2?'#56b85c':'#2f9d65';ctx.fillRect(x-24,y-22,47,28);ctx.fillStyle='#176b52';ctx.fillRect(x-7,y-37,8,24);ctx.fillRect(x-18,y-30,30,7);ctx.fillStyle='#fff2c4';ctx.font='bold 12px Verdana';ctx.fillText(it.name,x-30,y+37);if(it.type==='port'){ctx.fillStyle='#8a5230';ctx.fillRect(x+20,y+5,35,6);ctx.fillRect(x+45,y+5,6,24)}});
+ctx.fillStyle='rgba(255,255,255,.2)';for(let i=0;i<14;i++){let x=(i*79+23)%w,y=(i*47+31)%h;ctx.fillRect(x,y,13,3)}
+// player raft
+let px=w/2,py=h/2;ctx.fillStyle='#704329';ctx.fillRect(px-22,py+5,44,13);ctx.fillStyle='#bd8650';ctx.fillRect(px-19,py+2,38,9);ctx.fillStyle='#fff0c8';ctx.fillRect(px-3,py-28,5,32);ctx.fillStyle='#fff5d6';ctx.beginPath();ctx.moveTo(px+2,py-25);ctx.lineTo(px+2,py+1);ctx.lineTo(px+25,py-2);ctx.closePath();ctx.fill();ctx.fillStyle='#d84e42';ctx.fillRect(px-2,py-30,6,5);ctx.fillStyle='#ffe17a';ctx.font='bold 13px Verdana';ctx.fillText(g.captain,px-28,py+38);
+ctx.strokeStyle='rgba(255,255,255,.35)';ctx.strokeRect(8,8,w-16,h-16)}
+document.addEventListener('keydown',e=>{if($('start').classList.contains('hide')){let k=e.key.toLowerCase();if(k==='arrowup'||k==='w')move(0,-1);if(k==='arrowdown'||k==='s')move(0,1);if(k==='arrowleft'||k==='a')move(-1,0);if(k==='arrowright'||k==='d')move(1,0)}});
+restore();render();
+</script>
+</body></html>
