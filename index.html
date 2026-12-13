@@ -16,7 +16,8 @@ function load(){
   $('game').style.display='block';
   say('Welcome aboard! Your voyage begins!');
 }
-function begin(){g.captain=$('captain').value.trim()||'Captain';g.username=$('username').value.trim()||'Captain';g.avatar=$('avatar').value;save();$('start').classList.add('hide');say('Welcome aboard, '+g.captain+'! Your parrot is ready.');update()}
+function begin(){g.captain=$('captain').value.trim()||'Captain';g.username=$('username').value.trim()||'Captain';g.avatar=$('avatar').value;save();$('start').classList.add('hide');
+$('game').classList.remove('hide');ay('Welcome aboard, '+g.captain+'! Your parrot is ready.');update()}
 function rand(x,y){let n=Math.sin(x*127.1+y*311.7+seed)*43758.5453;return n-Math.floor(n)}
 function island(x,y,s){ctx.fillStyle='#96643c';ctx.fillRect(x-s,y-s*.15,s*2,s*.7);ctx.fillStyle='#f0ce82';ctx.fillRect(x-s*.9,y-s*.4,s*1.8,s*.8);ctx.fillStyle='#438b51';ctx.fillRect(x-s*.5,y-s*.85,s*.55,s*.55);ctx.fillRect(x+s*.2,y-s*.75,s*.5,s*.5);ctx.fillStyle='#246c46';ctx.fillRect(x-s*.25,y-s,4,14);ctx.fillRect(x+s*.4,y-s*.9,4,14);ctx.fillStyle='#62b85d';for(let i=0;i<4;i++){ctx.fillRect(x-s*.65+i*5,y-s*.95,8,4);ctx.fillRect(x+s*.15+i*4,y-s*.86,8,4)}}
 function ship(x,y){ctx.fillStyle='#533526';ctx.fillRect(x-23,y+7,46,11);ctx.fillStyle='#a5683e';ctx.fillRect(x-19,y+1,38,8);ctx.fillStyle='#5a3c2b';ctx.fillRect(x-2,y-35,4,37);ctx.fillStyle='#fff0cf';ctx.fillRect(x+2,y-31,16,24);ctx.fillStyle='#d85d4b';ctx.fillRect(x-18,y-24,13,17)}
